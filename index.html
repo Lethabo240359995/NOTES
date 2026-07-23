@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 Notes Application</title>
+    <style>
+        /* ===== CSS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #4f46e5;
+            --background-color: #f8fafc;
+            --text-color: #1e293b;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar-actions .user-info {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* ===== Main Container ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ===== Auth Pages ===== */
+        .auth-container {
+            max-width: 400px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .auth-container .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .auth-container .form-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .auth-container .form-group input {
+            width: 100%;
+            padding: 0.625rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .auth-container .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .auth-container .auth-link {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .auth-container .auth-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-container .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-error {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        /* ===== Notes Header ===== */
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .notes-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .notes-stats {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        /* ===== Controls ===== */
+        .notes-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .category-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .category-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .sort-controls select {
+            padding: 0.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* ===== Notes Grid ===== */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* ===== Note Card ===== */
+        .note-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid transparent;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .note-card.pinned {
+            border-left: 4px solid var(--primary-color);
+            background: #f8faff;
+        }
+
+        .note-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+            gap: 0.5rem;
+        }
+
+        .note-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .note-card-content {
+            color: #64748b;
+            line-height: 1.6;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .note-card-content.expanded {
+            -webkit-line-clamp: unset;
+            max-height: none;
+        }
+
+        .note-card-actions {
+            display: flex;
+            gap: 0.25rem;
+            flex-shrink: 0;
+        }
+
+        .note-card-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            transition: var(--transition);
+            opacity: 0.6;
+        }
+
+        .note-card-actions button:hover {
+            background: #f1f5f9;
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .note-card-actions .btn-pin.active {
+            opacity: 1;
+            color: var(--primary-color);
+        }
+
+        .category-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+        }
+
+        .note-card-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .tag {
+            background: #f1f5f9;
+            padding: 0.125rem 0.625rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: #475569;
+        }
+
+        .note-card-footer {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .note-card-footer .note-meta {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .read-more-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0;
+        }
+
+        .read-more-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== Note Form Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .modal .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .modal .form-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .modal .form-group input,
+        .modal .form-group textarea,
+        .modal .form-group select {
+            width: 100%;
+            padding: 0.625rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .modal .form-group input:focus,
+        .modal .form-group textarea:focus,
+        .modal .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .modal .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .modal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal .color-picker {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.25rem;
+        }
+
+        .modal .color-option {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .modal .color-option.selected {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px white, 0 0 0 4px var(--primary-color);
+        }
+
+        .modal .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: flex-end;
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #94a3b8;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state .sub-text {
+            font-size: 0.875rem;
+            color: #cbd5e1;
+        }
+
+        /* ===== Toast Notifications ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 350px;
+        }
+
+        .toast-success {
+            background: #22c55e;
+        }
+
+        .toast-error {
+            background: #ef4444;
+        }
+
+        .toast-info {
+            background: #3b82f6;
+        }
+
+        .toast-warning {
+            background: #f59e0b;
+        }
+
+        /* ===== Animations ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .notes-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .notes-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .notes-controls {
+                flex-direction: column;
+            }
+
+            .category-filter {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 0.5rem;
+            }
+
+            .category-btn {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+
+            .modal .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 0.75rem 1rem;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .navbar-actions {
+                justify-content: space-between;
+            }
+
+            .auth-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+
+            .sort-controls {
+                width: 100%;
+            }
+
+            .sort-controls select {
+                width: 100%;
+            }
+
+            .toast-container {
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+            }
+
+            .toast {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .note-card {
+                padding: 1rem;
+            }
+
+            .modal .form-actions {
+                flex-direction: column;
+            }
+
+            .modal .form-actions .btn {
+                width: 100%;
+            }
+
+            .navbar-actions .user-info {
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* ===== Utility ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+
+        .gap-1 {
+            gap: 0.5rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Navigation ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-brand">
+            <span>📝</span> NotesApp
+        </div>
+        <div class="navbar-actions" id="navActions">
+            <span class="user-info" id="userInfo"></span>
+            <button class="btn btn-secondary btn-sm" id="logoutBtn" onclick="handleLogout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- ===== Main Container ===== -->
+    <div class="container" id="appContainer">
+
+        <!-- ===== Auth Pages ===== -->
+        <div id="authPages">
+            <!-- Login -->
+            <div class="auth-container" id="loginPage">
+                <h2>🔐 Welcome Back</h2>
+                <div class="auth-error" id="loginError"></div>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full">Login</button>
+                </form>
+                <div class="auth-link">
+                    Don't have an account? <a href="#" onclick="showRegister()">Register</a>
+                </div>
+            </div>
+
+            <!-- Register -->
+            <div class="auth-container hidden" id="registerPage">
+                <h2>📝 Create Account</h2>
+                <div class="auth-error" id="registerError"></div>
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="registerUsername">Username</label>
+                        <input type="text" id="registerUsername" placeholder="Choose a username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="Choose a password (min 6 chars)" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full">Register</button>
+                </form>
+                <div class="auth-link">
+                    Already have an account? <a href="#" onclick="showLogin()">Login</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Notes App ===== -->
+        <div id="notesApp" class="hidden">
+            <!-- Header -->
+            <div class="notes-header">
+                <div>
+                    <h1>📋 My Notes</h1>
+                    <div class="notes-stats" id="notesStats">0 notes</div>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    ✏️ New Note
+                </button>
+            </div>
+
+            <!-- Controls -->
+            <div class="notes-controls">
+                <input type="text" class="search-bar" id="searchBar" placeholder="🔍 Search notes by title, content, or tags..." oninput="filterNotes()">
+                <div class="category-filter" id="categoryFilter">
+                    <button class="category-btn active" data-category="All" onclick="filterByCategory('All')">All</button>
+                    <button class="category-btn" data-category="Work" onclick="filterByCategory('Work')">💼 Work</button>
+                    <button class="category-btn" data-category="Personal" onclick="filterByCategory('Personal')">👤 Personal</button>
+                    <button class="category-btn" data-category="Study" onclick="filterByCategory('Study')">📚 Study</button>
+                    <button class="category-btn" data-category="Ideas" onclick="filterByCategory('Ideas')">💡 Ideas</button>
+                    <button class="category-btn" data-category="Shopping" onclick="filterByCategory('Shopping')">🛍️ Shopping</button>
+                    <button class="category-btn" data-category="Travel" onclick="filterByCategory('Travel')">✈️ Travel</button>
+                </div>
+                <div class="sort-controls">
+                    <select id="sortSelect" onchange="filterNotes()">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="alphabetical">Alphabetical</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Notes Grid -->
+            <div class="notes-grid" id="notesGrid">
+                <!-- Notes will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Note Form Modal ===== -->
+    <div class="modal-overlay" id="noteModal">
+        <div class="modal">
+            <h2 id="modalTitle">📝 Create New Note</h2>
+            <form id="noteForm" onsubmit="handleNoteSubmit(event)">
+                <input type="hidden" id="noteId" value="">
+                <div class="form-group">
+                    <label for="noteTitle">Title *</label>
+                    <input type="text" id="noteTitle" placeholder="Enter note title" required>
+                </div>
+                <div class="form-group">
+                    <label for="noteContent">Content *</label>
+                    <textarea id="noteContent" placeholder="Write your note here..." required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="noteCategory">Category</label>
+                        <select id="noteCategory">
+                            <option value="Personal">👤 Personal</option>
+                            <option value="Work">💼 Work</option>
+                            <option value="Study">📚 Study</option>
+                            <option value="Ideas">💡 Ideas</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Travel">✈️ Travel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="noteTags">Tags (comma separated)</label>
+                        <input type="text" id="noteTags" placeholder="work, project, idea">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <div class="color-picker" id="colorPicker">
+                        <button type="button" class="color-option selected" style="background:#ffffff" data-color="#ffffff" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#FFE4E1" data-color="#FFE4E1" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#E0F7FA" data-color="#E0F7FA" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#F3E5F5" data-color="#F3E5F5" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#FFF3E0" data-color="#FFF3E0" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#E8F5E9" data-color="#E8F5E9" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#FFF9C4" data-color="#FFF9C4" onclick="selectColor(this)"></button>
+                        <button type="button" class="color-option" style="background:#FCE4EC" data-color="#FCE4EC" onclick="selectColor(this)"></button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Toast Container ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================ -->
+    <!-- ===== JAVASCRIPT ===== -->
+    <!-- ============================================================ -->
+    <script>
+        // ============================================================
+        // DATA LAYER
+        // ============================================================
+
+        const STORAGE_KEY = 'notes_app_data';
+        const CATEGORY_COLORS = {
+            'Work': '#6366f1',
+            'Personal': '#22c55e',
+            'Study': '#3b82f6',
+            'Ideas': '#f59e0b',
+            'Shopping': '#ec4899',
+            'Travel': '#14b8a6'
+        };
+
+        let currentUser = null;
+        let notes = [];
+        let filteredNotes = [];
+        let currentCategory = 'All';
+        let currentSearchTerm = '';
+        let currentSort = 'newest';
+        let selectedColor = '#ffffff';
+        let editingNoteId = null;
+
+        // ============================================================
+        // INITIALIZATION
+        // ============================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            checkAuth();
+        });
+
+        // ============================================================
+        // STORAGE
+        // ============================================================
+
+        function loadFromStorage() {
+            try {
+                const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (data) {
+                    currentUser = data.currentUser || null;
+                    notes = data.notes || [];
+                }
+            } catch (e) {
+                console.error('Error loading from storage:', e);
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentUser: currentUser,
+                    notes: notes
+                }));
+            } catch (e) {
+                console.error('Error saving to storage:', e);
+            }
+        }
+
+        // ============================================================
+        // AUTHENTICATION
+        // ============================================================
+
+        function checkAuth() {
+            if (currentUser) {
+                showNotesApp();
+            } else {
+                showAuthPages();
+            }
+        }
+
+        function showAuthPages() {
+            document.getElementById('authPages').style.display = 'block';
+            document.getElementById('notesApp').classList.add('hidden');
+            document.getElementById('navbar').style.display = 'flex';
+            document.getElementById('userInfo').textContent = '';
+            document.getElementById('logoutBtn').classList.add('hidden');
+            showLogin();
+        }
+
+        function showNotesApp() {
+            document.getElementById('authPages').style.display = 'none';
+            document.getElementById('notesApp').classList.remove('hidden');
+            document.getElementById('navbar').style.display = 'flex';
+            document.getElementById('userInfo').textContent = `👋 ${currentUser.username}`;
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            renderNotes();
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function showRegister() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            const user = notes.find(n => n.type === 'user' && n.email === email && n.password === password);
+            if (user) {
+                currentUser = {
+                    id: user.id,
+                    username: user.username,
+                    email: user.email
+                };
+                // Remove user entries from notes
+                notes = notes.filter(n => n.type !== 'user');
+                saveToStorage();
+                showToast('Login successful! Welcome back!', 'success');
+                showNotesApp();
+            } else {
+                const error = document.getElementById('loginError');
+                error.textContent = 'Invalid email or password. Please try again.';
+                error.style.display = 'block';
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+
+            // Check if user exists
+            const existingUser = notes.find(n => n.type === 'user' && n.email === email);
+            if (existingUser) {
+                const error = document.getElementById('registerError');
+                error.textContent = 'User with this email already exists. Please login.';
+                error.style.display = 'block';
+                return;
+            }
+
+            // Create new user (store as special note)
+            const newUser = {
+                id: 'user_' + Date.now(),
+                type: 'user',
+                username: username,
+                email: email,
+                password: password
+            };
+            notes.push(newUser);
+
+            currentUser = {
+                id: newUser.id,
+                username: username,
+                email: email
+            };
+
+            // Remove user entries from notes display
+            notes = notes.filter(n => n.type !== 'user');
+            saveToStorage();
+            showToast('Account created successfully! 🎉', 'success');
+            showNotesApp();
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                saveToStorage();
+                showToast('Logged out successfully', 'info');
+                showAuthPages();
+            }
+        }
+
+        // ============================================================
+        // NOTES CRUD OPERATIONS
+        // ============================================================
+
+        function getNotes() {
+            return notes.filter(n => n.type !== 'user');
+        }
+
+        function createNote(noteData) {
+            const note = {
+                id: 'note_' + Date.now(),
+                ...noteData,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                isPinned: false,
+                type: 'note'
+            };
+            notes.push(note);
+            saveToStorage();
+            return note;
+        }
+
+        function updateNote(id, noteData) {
+            const index = notes.findIndex(n => n.id === id);
+            if (index !== -1) {
+                notes[index] = {
+                    ...notes[index],
+                    ...noteData,
+                    updatedAt: new Date().toISOString()
+                };
+                saveToStorage();
+                return notes[index];
+            }
+            return null;
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            saveToStorage();
+        }
+
+        function togglePin(id) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                note.isPinned = !note.isPinned;
+                saveToStorage();
+                return note;
+            }
+            return null;
+        }
+
+        // ============================================================
+        // RENDER NOTES
+        // ============================================================
+
+        function renderNotes() {
+            const grid = document.getElementById('notesGrid');
+            const allNotes = getNotes();
+
+            // Update stats
+            document.getElementById('notesStats').textContent = `${allNotes.length} note${allNotes.length !== 1 ? 's' : ''}`;
+
+            // Apply filters
+            let filtered = allNotes;
+
+            // Category filter
+            if (currentCategory !== 'All') {
+                filtered = filtered.filter(n => n.category === currentCategory);
+            }
+
+            // Search filter
+            if (currentSearchTerm.trim()) {
+                const term = currentSearchTerm.toLowerCase().trim();
+                filtered = filtered.filter(n =>
+                    n.title.toLowerCase().includes(term) ||
+                    n.content.toLowerCase().includes(term) ||
+                    (n.tags && n.tags.some(tag => tag.toLowerCase().includes(term)))
+                );
+            }
+
+            // Sort
+            switch (currentSort) {
+                case 'newest':
+                    filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    break;
+                case 'oldest':
+                    filtered.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                    break;
+                case 'alphabetical':
+                    filtered.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+            }
+
+            // Pinned notes first
+            const pinned = filtered.filter(n => n.isPinned);
+            const unpinned = filtered.filter(n => !n.isPinned);
+            filtered = [...pinned, ...unpinned];
+
+            filteredNotes = filtered;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p>No notes found</p>
+                        <div class="sub-text">${allNotes.length === 0 ? 'Create your first note!' : 'Try adjusting your filters'}</div>
+                        ${allNotes.length === 0 ? `<button class="btn btn-primary mt-2" onclick="openCreateModal()">Create Note</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(note => createNoteCardHTML(note)).join('');
+        }
+
+        function createNoteCardHTML(note) {
+            const categoryColor = CATEGORY_COLORS[note.category] || '#94a3b8';
+            const tags = note.tags && note.tags.length > 0 ?
+                note.tags.map(tag => `<span class="tag">#${tag}</span>`).join('') :
+                '';
+            const date = new Date(note.createdAt);
+            const dateStr = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            const timeStr = date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // Truncate content
+            const contentPreview = note.content.length > 150 ?
+                note.content.substring(0, 150) + '...' :
+                note.content;
+
+            return `
+                <div class="note-card ${note.isPinned ? 'pinned' : ''}" style="background-color: ${note.color || '#ffffff'}">
+                    <div class="note-card-header">
+                        <span class="category-badge" style="background-color: ${categoryColor}">${note.category}</span>
+                        <div class="note-card-actions">
+                            <button onclick="handleTogglePin('${note.id}')" title="${note.isPinned ? 'Unpin' : 'Pin'}" class="${note.isPinned ? 'active' : ''}">
+                                📌
+                            </button>
+                            <button onclick="openEditModal('${note.id}')" title="Edit">✏️</button>
+                            <button onclick="handleDeleteNote('${note.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                    <h3 class="note-card-title">${escapeHTML(note.title)}</h3>
+                    <div class="note-card-content">${escapeHTML(contentPreview)}</div>
+                    ${note.content.length > 150 ? `<button class="read-more-btn" onclick="toggleContent(this)">Read more</button>` : ''}
+                    ${tags ? `<div class="note-card-tags">${tags}</div>` : ''}
+                    <div class="note-card-footer">
+                        <span>${dateStr} · ${timeStr}</span>
+                        ${note.isPinned ? '<span>📌 Pinned</span>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function toggleContent(btn) {
+            const content = btn.previousElementSibling;
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                btn.textContent = 'Read more';
+            } else {
+                content.classList.add('expanded');
+                btn.textContent = 'Read less';
+            }
+        }
+
+        // ============================================================
+        // FILTERS & SEARCH
+        // ============================================================
+
+        function filterNotes() {
+            currentSearchTerm = document.getElementById('searchBar').value;
+            renderNotes();
+        }
+
+        function filterByCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === category);
+            });
+            renderNotes();
+        }
+
+        function updateSort() {
+            currentSort = document.getElementById('sortSelect').value;
+            renderNotes();
+        }
+
+        // ============================================================
+        // MODAL
+        // ============================================================
+
+        function openCreateModal() {
+            editingNoteId = null;
+            document.getElementById('modalTitle').textContent = '📝 Create New Note';
+            document.getElementById('noteId').value = '';
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteCategory').value = 'Personal';
+            document.getElementById('noteTags').value = '';
+            selectedColor = '#ffffff';
+            resetColorPicker();
+            document.getElementById('saveNoteBtn').textContent = 'Save Note';
+            document.getElementById('noteModal').classList.add('active');
+        }
+
+        function openEditModal(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            editingNoteId = id;
+            document.getElementById('modalTitle').textContent = '✏️ Edit Note';
+            document.getElementById('noteId').value = id;
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+            document.getElementById('noteCategory').value = note.category || 'Personal';
+            document.getElementById('noteTags').value = note.tags ? note.tags.join(', ') : '';
+            selectedColor = note.color || '#ffffff';
+            resetColorPicker();
+            document.getElementById('saveNoteBtn').textContent = 'Update Note';
+            document.getElementById('noteModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('noteModal').classList.remove('active');
+            editingNoteId = null;
+        }
+
+        function selectColor(el) {
+            document.querySelectorAll('.color-option').forEach(btn => btn.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedColor = el.dataset.color;
+        }
+
+        function resetColorPicker() {
+            document.querySelectorAll('.color-option').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.color === selectedColor);
+            });
+        }
+
+        // ============================================================
+        // HANDLE NOTE SUBMIT
+        // ============================================================
+
+        function handleNoteSubmit(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const category = document.getElementById('noteCategory').value;
+            const tagsInput = document.getElementById('noteTags').value.trim();
+            const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+
+            if (!title || !content) {
+                showToast('Please fill in both title and content', 'error');
+                return;
+            }
+
+            const noteData = {
+                title,
+                content,
+                category,
+                tags,
+                color: selectedColor
+            };
+
+            if (editingNoteId) {
+                updateNote(editingNoteId, noteData);
+                showToast('Note updated successfully!', 'success');
+            } else {
+                createNote(noteData);
+                showToast('Note created successfully! 🎉', 'success');
+            }
+
+            closeModal();
+            renderNotes();
+        }
+
+        // ============================================================
+        // HANDLE DELETE & PIN
+        // ============================================================
+
+        function handleDeleteNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            if (confirm(`Are you sure you want to delete "${note.title}"?`)) {
+                deleteNote(id);
+                showToast('Note deleted successfully', 'info');
+                renderNotes();
+            }
+        }
+
+        function handleTogglePin(id) {
+            togglePin(id);
+            renderNotes();
+            const note = notes.find(n => n.id === id);
+            showToast(note.isPinned ? 'Note pinned! 📌' : 'Note unpinned', 'info');
+        }
+
+        // ============================================================
+        // TOAST NOTIFICATIONS
+        // ============================================================
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================
+
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+N - New Note
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                if (currentUser) openCreateModal();
+            }
+            // Escape - Close Modal
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // ============================================================
+        // CLICK OUTSIDE MODAL TO CLOSE
+        // ============================================================
+
+        document.getElementById('noteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ============================================================
+        // EXPOSE FUNCTIONS TO GLOBAL SCOPE FOR HTML EVENT ATTRIBUTES
+        // ============================================================
+
+        window.handleLogin = handleLogin;
+        window.handleRegister = handleRegister;
+        window.handleLogout = handleLogout;
+        window.showLogin = showLogin;
+        window.showRegister = showRegister;
+        window.openCreateModal = openCreateModal;
+        window.openEditModal = openEditModal;
+        window.closeModal = closeModal;
+        window.handleNoteSubmit = handleNoteSubmit;
+        window.handleDeleteNote = handleDeleteNote;
+        window.handleTogglePin = handleTogglePin;
+        window.filterNotes = filterNotes;
+        window.filterByCategory = filterByCategory;
+        window.updateSort = updateSort;
+        window.selectColor = selectColor;
+        window.toggleContent = toggleContent;
+        window.showToast = showToast;
+
+        console.log('📝 Notes Application loaded successfully!');
+        console.log(`📊 ${getNotes().length} notes in storage`);
+    </script>
+</body>
+</html>
